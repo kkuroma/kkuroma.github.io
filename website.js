@@ -14,8 +14,7 @@ const PAD_LARGE = 64;
 const GAP_SMALL = 12;            // inter-box gap estimate (px)
 const GAP_LARGE = 16;
 const SCALE_MIN = 0.65;          // clamps for --content-scale
-const SCALE_MAX = 1;
-const SCALE_MAX_BLOG = 1.15;     // blog posts render in a fixed 1000px column
+const SCALE_MAX = 1;             // wide monitors get side margin, not upscaling
 
 /**
  * Router System
@@ -1110,11 +1109,8 @@ class WebsiteGenerator {
     const small = this.currentMode === 'small';
     const pad = small ? PAD_SMALL : PAD_LARGE;
     const gapEst = small ? GAP_SMALL : GAP_LARGE;
-    // Blog posts render in a fixed 1000px column, so keep their conservative cap
-    const isBlogPage = this.config.boxes.every(box => box.isBlogPost);
-    const maxScale = isBlogPage ? SCALE_MAX_BLOG : SCALE_MAX;
     const rawScale = window.innerWidth / (pad + (columns - 1) * gapEst + GRID_UNIT * columns);
-    const scale = Math.min(maxScale, Math.max(SCALE_MIN, rawScale));
+    const scale = Math.min(SCALE_MAX, Math.max(SCALE_MIN, rawScale));
     document.documentElement.style.setProperty('--content-scale', scale.toFixed(3));
     const container = document.querySelector('.boxes-container');
     if (!container) return;

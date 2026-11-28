@@ -75,7 +75,7 @@
   --flamingo: #F2A788;
   --rosewater: #E8C0B8;
   /* Content column cap: beyond this the layout stops scaling up and the
-     sides become plain margin (see updateGridRowHeight() maxScale). 1440px is
+     sides become plain margin (see updateRowHeight() SCALE_MAX). 1440px is
      the design's native width, where --content-scale lands at exactly 1.0. */
   --content-max-width: 1440px;
 }
@@ -250,7 +250,9 @@ svg.box-image, svg.box-image-full { width: 100%; height: 100%; display: block; }
 .pagination-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 
 /* Site footer + back to top */
-.site-footer { padding: 1rem; text-align: center; background: var(--mantle); border-top: 1px solid var(--overlay0); }
+/* margin-top:auto pins the footer to the viewport bottom on #app (flex column,
+   min-height:100vh) whenever the page content is shorter than the viewport */
+.site-footer { margin-top: auto; padding: 1rem; text-align: center; background: var(--mantle); border-top: 1px solid var(--overlay0); }
 .site-footer hr { border: none; border-top: 2px solid var(--overlay0); margin: 0 auto 0.5rem; width: 50%; max-width: 25rem; }
 .site-footer p, .navbar-center p { color: var(--subtext0); font-size: 0.8rem; }
 .back-to-top {
