@@ -4,11 +4,7 @@
  */
 
 class BlogParser {
-  /**
-   * Parse a BLOG_*.js file content and extract the config
-   * @param {string} fileContent - The raw file content
-   * @returns {Object} - Parsed blog config or null if invalid
-   */
+  /** Parse a BLOG_*.js file content and extract the config */
   static parseBlogFile(fileContent) {
     try {
       // Extract the BLOG_CONFIG object using regex
@@ -34,12 +30,7 @@ class BlogParser {
     }
   }
 
-  /**
-   * Generate a BLOG_*.js file from metadata and content
-   * @param {Object} metadata - Blog metadata
-   * @param {string} content - Blog markdown content
-   * @returns {string} - Generated file content
-   */
+  /** Generate a BLOG_*.js file from metadata and content */
   static generateBlogFile(metadata, content) {
     // Escape content for JavaScript string
     const escapedContent = content
@@ -47,19 +38,11 @@ class BlogParser {
       .replace(/`/g, '\\`')
       .replace(/\$/g, '\\$');
 
-    // Calculate reading time dynamically
-    const words = content.split(/\s+/).filter(word => word.trim().length > 0);
-    const wordCount = words.length;
-    const WPM = 250;
-    const readTime = Math.ceil(wordCount / WPM);
-
     // Format tags array
-    const tagsStr = metadata.tags && metadata.tags.length > 0
-      ? `["${metadata.tags.join('", "')}"]`
-      : '[]';
+    const tagsStr = `[${(metadata.tags || []).map(t => `"${t}"`).join(', ')}]`;
 
     // Build the file content
-    const fileContent = `(function() {
+    return `(function() {
  const BLOG_CONFIG = {
    title: "${metadata.title || 'Untitled'}",
    date_created: "${metadata.date_created || new Date().toISOString().split('T')[0]}",
@@ -72,15 +55,9 @@ class BlogParser {
  window.BLOG_CONFIG = BLOG_CONFIG;
  })();
  `;
-
-    return fileContent;
   }
 
-  /**
-   * Generate a filename from blog title
-   * @param {string} title - Blog title
-   * @returns {string} - Filename in format BLOG_slug.js
-   */
+  /** Generate a filename from blog title */
   static generateFilename(title) {
     const slug = title
       .toLowerCase()
@@ -89,27 +66,14 @@ class BlogParser {
     return `BLOG_${slug || 'untitled'}.js`;
   }
 
-  /**
-   * Parse tags from comma-separated string
-   * @param {string} tagsStr - Comma-separated tags
-   * @returns {Array} - Array of tag strings
-   */
+  /** Parse tags from comma-separated string */
   static parseTags(tagsStr) {
-    if (!tagsStr || !tagsStr.trim()) return [];
-    return tagsStr
-      .split(',')
-      .map(tag => tag.trim())
-      .filter(tag => tag.length > 0);
+    return (tagsStr || '').split(',').map(t => t.trim()).filter(Boolean);
   }
 
-  /**
-   * Format tags array to comma-separated string
-   * @param {Array} tags - Array of tags
-   * @returns {string} - Comma-separated string
-   */
+  /** Format tags array to comma-separated string */
   static formatTags(tags) {
-    if (!tags || tags.length === 0) return '';
-    return tags.join(', ');
+    return (tags || []).join(', ');
   }
 }
 

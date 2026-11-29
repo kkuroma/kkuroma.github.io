@@ -1,20 +1,46 @@
 /* Editor-specific styles */
-body { background-color: var(--base); color: var(--text); min-height: 100vh; }
-#app { min-height: 100vh; display: flex; flex-direction: column; }
+body { min-height: 100vh; }
 
-/* Navbar: inherits centering (margin: 0 auto) from website.css */
-.nav-link { color: var(--text); text-decoration: none; font-weight: 500; transition: color 0.2s; display: flex; align-items: center; gap: 0.5rem; }
-.nav-link:hover { color: var(--primary); }
+/* Navbar: inherits centering (margin: 0 auto) and link styling from website.css */
+.nav-link { display: flex; align-items: center; gap: 0.5rem; }
 
 /* Layout + shared card sections */
-.editor-container { flex: 1; max-width: 1400px; width: 100%; margin: 0 auto; padding: 2rem; }
+.editor-container { flex: 1; max-width: 2800px; width: 100%; margin: 0 auto; padding: 2rem; }
+/* VSCode-style split: markdown source on the left, rendered blog on the right.
+   Both panes share one height and scroll internally, which is what makes the
+   source-line scroll sync possible (see syncPreviewScroll in editor.js). */
+/* --panes-h: 100vh minus navbar (~72px), metadata card (~230px) and container padding */
+.editor-panes { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-items: stretch; --panes-h: calc(100vh - 340px); max-height: var(--panes-h); }
+.edit-mode, .preview-mode { min-width: 0; overflow-y: auto; max-height: var(--panes-h); }
+/* The textarea fills its pane so the two sides share comparable geometry */
+.edit-mode, .preview-mode, .content-section { display: flex; flex-direction: column; }
+.content-section { flex: 1; }
+#content-textarea { flex: 1; }
+/* The preview pane's inner card must not stretch the pane; let it flow */
+.preview-wrapper { flex: none; }
+/* Metadata card spans the navbar's width: the navbar is capped at
+   --content-max-width (1440px) with 0.75rem side insets, so mirror that */
+.metadata-section { max-width: calc(var(--content-max-width, 1440px) - 1.5rem); margin: 0 auto 2rem; }
+/* Narrow screens stack the panes and switch to the edit/preview toggle */
+.narrow-only { display: none !important; }
+@media (max-width: 1023px) {
+  .editor-panes { grid-template-columns: 1fr; max-height: none; }
+  .edit-mode, .preview-mode { max-height: none; overflow-y: visible; }
+  .edit-mode, .content-section, .preview-mode.active { display: block; }
+  #content-textarea { flex: none; min-height: 400px; }
+  .narrow-only { display: flex !important; }
+  .preview-mode, .edit-mode.hidden { display: none; }
+}
 .action-bar, .metadata-section, .content-section, .preview-content-box, .preview-footer {
   background: var(--mantle); border: 2px solid var(--overlay0); border-radius: 16px;
 }
-.action-bar { display: flex; gap: 1rem; margin-bottom: 2rem; flex-wrap: wrap; padding: 1.5rem; }
+.action-bar { display: flex; gap: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap; padding: 1.5rem; justify-content: center; }
+/* Buttons live inside the "Pin this post" row; drop the card chrome and margins */
+.checkbox-group .action-bar { margin-bottom: 0; margin-left: auto; background: none; border: none; padding: 0; }
+.checkbox-group .editor-btn { padding: 0.5rem 1rem; }
 .metadata-section, .content-section { padding: 2rem; }
-.metadata-section { margin-bottom: 2rem; }
 .metadata-section h2, .content-header h2 { color: var(--primary); font-size: 1.5rem; margin: 0 0 1.5rem; }
+.metadata-section h2 { text-align: center; }
 .content-header { display: flex; justify-content: space-between; align-items: center; }
 .char-count { color: var(--subtext0); font-size: 0.875rem; font-weight: 500; }
 
@@ -38,18 +64,22 @@ body { background-color: var(--base); color: var(--text); min-height: 100vh; }
 .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; }
 .form-group { display: flex; flex-direction: column; gap: 0.5rem; }
 .form-group.full-width { grid-column: 1 / -1; }
-.form-group.checkbox-group { flex-direction: row; align-items: center; }
+.form-group.checkbox-group { flex-direction: row; align-items: center; flex-wrap: wrap; }
 .form-group label { color: var(--subtext0); font-weight: 500; font-size: 0.875rem; }
-.form-group input[type="text"], .form-group input[type="date"], #content-textarea {
+.form-group input[type="text"], .form-group input[type="date"] {
   padding: 0.75rem 1rem; background: var(--base); color: var(--text);
   border: 1px solid var(--overlay0); border-radius: 8px; font-family: inherit; font-size: 0.875rem; transition: all 0.2s;
 }
 .form-group input:focus, #content-textarea:focus { outline: none; border-color: var(--primary); }
 .form-group input[type="checkbox"] { width: 1.25rem; height: 1.25rem; cursor: pointer; }
 .checkbox-group label { display: flex; align-items: center; gap: 0.75rem; cursor: pointer; color: var(--text); }
-#content-textarea { width: 100%; min-height: 600px; padding: 1rem; font-family: 'Maple Mono', monospace; line-height: 1.6; resize: vertical; }
+#content-textarea {
+  width: 100%; height: 100%; padding: 1rem; background: var(--base); color: var(--text);
+  border: 1px solid var(--overlay0); border-radius: 8px; font-family: 'Maple Mono', monospace;
+  font-size: 0.875rem; line-height: 1.6; resize: none; transition: all 0.2s;
+}
 
-/* Preview */
+/* Live preview pane */
 .preview-wrapper { max-width: 1200px; margin: 0 auto; padding: 2rem; }
 .preview-header { text-align: center; margin-bottom: 3rem; padding-bottom: 2rem; border-bottom: 2px solid var(--overlay0); }
 .preview-header h1 { font-size: 2.5rem; margin-bottom: 1rem; }
@@ -69,8 +99,16 @@ body { background-color: var(--base); color: var(--text); min-height: 100vh; }
   .metadata-section, .content-section { padding: 1.5rem; }
   .form-grid { grid-template-columns: 1fr; }
   .action-bar { flex-direction: column; }
-  #content-textarea { min-height: 400px; }
+  .checkbox-group .action-bar { flex-direction: row; margin-left: auto; }
 }
 @media (min-width: 768px) and (max-width: 1023px) {
   .form-grid { grid-template-columns: repeat(2, 1fr); }
+  .checkbox-group { grid-column: 1 / -1; }
 }
+
+/* Themed scrollbars for the editor panes and textarea */
+:is(.edit-mode, .preview-mode, #content-textarea) { scrollbar-width: thin; scrollbar-color: var(--overlay0) transparent; }
+:is(.edit-mode, .preview-mode, #content-textarea)::-webkit-scrollbar { width: 8px; height: 8px; }
+:is(.edit-mode, .preview-mode, #content-textarea)::-webkit-scrollbar-track { background: transparent; }
+:is(.edit-mode, .preview-mode, #content-textarea)::-webkit-scrollbar-thumb { background: var(--overlay0); border-radius: 4px; border: 2px solid transparent; background-clip: padding-box; }
+:is(.edit-mode, .preview-mode, #content-textarea)::-webkit-scrollbar-thumb:hover { background: var(--primary); background-clip: padding-box; }

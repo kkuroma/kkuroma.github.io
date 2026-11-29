@@ -1,7 +1,6 @@
 const HOME_CONFIG = {
   pageTitle: "Home - kuroma.dev",
   favicon: "./assets/icon.webp",
-  theme: "Natsumikan",
   variant: "dark",
   fontSize: "medium",
   navbar: {

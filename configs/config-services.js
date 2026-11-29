@@ -1,7 +1,6 @@
 const SERVICES_CONFIG = {
   pageTitle: "Services - kuroma.dev",
   favicon: "./assets/icon.webp",
-  theme: "Natsumikan",
   variant: "dark",
   fontSize: "medium",
   navbar: {

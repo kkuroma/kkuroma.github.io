@@ -6,7 +6,7 @@
    tags: ["story", "linux", "rant"],
    preview_img: "https://storage.kuroma.dev/blog-images/thinkpad_thumb.jpg",
    pinned: false,
-   content: `Literally as the title said, I bought a **[Lenovo ThinkPad]{rainbow}** and can now join the cool kids gang :)) If it's not obvious by me glazing NixOS on the last post, of course I put NixOS on there.
+   content: `Literally as the title said, I bought a **[Lenovo ThinkPad]{rainbow}** and can now join the cool kids gang :)) If it's not obvious by me [glazing NixOS](https://kuroma.dev/index.html#/blog/the-nixos-experience) on the last post, of course I put NixOS on there.
 
 #TOC
 
@@ -30,7 +30,7 @@ Yes, it was that bad. Even a stripped down and debloated Windows 10 LTSC Enterpr
 
 # The Search
 
-For the few days I ran GNOME on my mom's old Surface, I actually came to enjoy GNOME as a tablet OS of all things. GNOME has been in this limbo where it attempted to design its UI for mobile use in the rare event that mobile Linux took off. Though that did not happen, it left GNOME with a great UI for tablet use: large icons, gestures support, clutter free design, all features that works well for a dedicated light machine.
+For the few days I ran GNOME on my mom's old Surface, I actually came to enjoy GNOME as a tablet desktop environment of all things. GNOME has been in this limbo where it attempted to design its UI for mobile use in the rare event that mobile Linux took off. Though that did not happen, it left GNOME with a great UI for tablet use: large icons, gestures support, clutter free design, all features that works well for a dedicated light machine.
 
 My tenacity to once again properly immerse in the GNOME tablet experience saw no end. Having suffered enough from the Surface overheating over the simplest of tasks while idling at half its RAM capacity, I've decided to replace this machine with something more tolerable. My first thought was actually getting a **[Framework 12]{color:green}** as I already owned a Framework 13 and personally appreciate Framework's mission, plus I already had a 32GB stick of SODIMM DDR5. Several reasons kept me from getting one though:
 

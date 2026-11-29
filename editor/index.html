@@ -53,10 +53,18 @@
         <span style="color: var(--primary); font-weight: 600;">Blog Editor</span>
       </div>
       <div class="navbar-right">
-        <select id="font-size-select" class="theme-select" title="Font Size"></select>
-        <select id="theme-select" class="theme-select"></select>
-        <select id="variant-select" class="theme-select" title="Color Mode"></select>
-        <button id="toggle-mode-btn" class="editor-btn editor-btn-primary">
+        <details class="settings-menu" id="settings-menu">
+          <summary class="settings-toggle" title="Appearance">Aa</summary>
+          <div class="settings-body">
+            <div class="settings-label">Palette</div>
+            <div class="settings-row" id="editor-swatches"></div>
+            <div class="settings-label">Mode</div>
+            <div class="seg" data-group="mode" id="editor-mode-seg"></div>
+            <div class="settings-label">Text size</div>
+            <div class="seg" data-group="size" id="editor-size-seg"></div>
+          </div>
+        </details>
+        <button id="toggle-mode-btn" class="editor-btn editor-btn-primary narrow-only">
           <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg> <span id="toggle-mode-text">Preview</span>
         </button>
       </div>
@@ -64,69 +72,68 @@
 
     <!-- Main Container -->
     <div class="editor-container">
-      <!-- Edit Mode -->
-      <div id="edit-mode" class="edit-mode">
-        <!-- Action Buttons -->
-        <div class="action-bar">
-          <button id="upload-btn" class="editor-btn">
-            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg> Upload BLOG_*.js
-          </button>
-          <button id="export-btn" class="editor-btn editor-btn-success">
-            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg> Export
-          </button>
-          <button id="clear-btn" class="editor-btn editor-btn-danger">
-            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2M10 11v6M14 11v6"/></svg> Clear
-          </button>
-          <input type="file" id="file-input" accept=".js" style="display: none;">
-        </div>
+      <!-- Metadata Section (full width, centered) -->
+      <div class="metadata-section">
+        <h2>Blog Metadata</h2>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="title-input">Title *</label>
+            <input type="text" id="title-input" placeholder="Enter blog title" required>
+          </div>
 
-        <!-- Metadata Section -->
-        <div class="metadata-section">
-          <h2>Blog Metadata</h2>
-          <div class="form-grid">
-            <div class="form-group">
-              <label for="title-input">Title *</label>
-              <input type="text" id="title-input" placeholder="Enter blog title" required>
-            </div>
+          <div class="form-group">
+            <label for="date-created-input">Date Created *</label>
+            <input type="date" id="date-created-input" required>
+          </div>
 
-            <div class="form-group">
-              <label for="date-created-input">Date Created *</label>
-              <input type="date" id="date-created-input" required>
-            </div>
+          <div class="form-group">
+            <label for="date-updated-input">Date Updated</label>
+            <input type="date" id="date-updated-input">
+          </div>
 
-            <div class="form-group">
-              <label for="date-updated-input">Date Updated</label>
-              <input type="date" id="date-updated-input">
-            </div>
+          <div class="form-group half-width">
+            <label for="tags-input">Tags (comma-separated)</label>
+            <input type="text" id="tags-input" placeholder="e.g., opinion, tutorial, fun-fact">
+          </div>
 
-            <div class="form-group half-width">
-              <label for="tags-input">Tags (comma-separated)</label>
-              <input type="text" id="tags-input" placeholder="e.g., opinion, tutorial, fun-fact">
-            </div>
+          <div class="form-group half-width">
+            <label for="preview-img-input">Preview Image URL</label>
+            <input type="text" id="preview-img-input" placeholder="e.g., https://example.com/image.png">
+          </div>
 
-            <div class="form-group half-width">
-              <label for="preview-img-input">Preview Image URL</label>
-              <input type="text" id="preview-img-input" placeholder="e.g., https://example.com/image.png">
-            </div>
-
-            <div class="form-group checkbox-group full-width">
-              <label>
-                <input type="checkbox" id="pinned-input">
-                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg> Pin this post
-              </label>
+          <div class="form-group checkbox-group full-width">
+            <label>
+              <input type="checkbox" id="pinned-input">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg> Pin this post
+            </label>
+            <div class="action-bar">
+              <button id="upload-btn" class="editor-btn">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg> Upload BLOG_*.js
+              </button>
+              <button id="export-btn" class="editor-btn editor-btn-success">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg> Export
+              </button>
+              <button id="clear-btn" class="editor-btn editor-btn-danger">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2M10 11v6M14 11v6"/></svg> Clear
+              </button>
+              <input type="file" id="file-input" accept=".js" style="display: none;">
             </div>
           </div>
         </div>
+      </div>
 
-        <!-- Content Section -->
-        <div class="content-section">
-          <div class="content-header">
-            <h2>Blog Content (Markdown)</h2>
-            <div class="char-count">
-              <span id="char-count">0</span> characters
+      <div class="editor-panes">
+        <!-- Edit Pane -->
+        <div id="edit-mode" class="edit-mode">
+          <!-- Content Section -->
+          <div class="content-section">
+            <div class="content-header">
+              <h2>Blog Content (Markdown)</h2>
+              <div class="char-count">
+                <span id="char-count">0</span> characters
+              </div>
             </div>
-          </div>
-          <textarea id="content-textarea" placeholder="Write your blog content in markdown here...
+            <textarea id="content-textarea" placeholder="Write your blog content in markdown here...
 
 # Heading 1
 ## Heading 2
@@ -152,12 +159,13 @@ console.log('Hello World');
 > Blockquote
 
 ---"></textarea>
+          </div>
         </div>
-      </div>
 
-      <!-- Preview Mode -->
-      <div id="preview-mode" class="preview-mode" style="display: none;">
-        <div id="preview-container"></div>
+        <!-- Live Preview Pane -->
+        <div id="preview-mode" class="preview-mode">
+          <div id="preview-container"></div>
+        </div>
       </div>
     </div>
   </div>

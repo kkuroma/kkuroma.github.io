@@ -8,6 +8,9 @@
  * highlighting, rainbow text, and the {color:name} markdown syntax.
  */
 
+// The site-wide default theme; configs no longer declare one
+const DEFAULT_THEME = 'Natsumikan';
+
 const THEMES = {
   'Haruhana': { // Haruhana (spring)
     light: {

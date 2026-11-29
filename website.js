@@ -27,27 +27,12 @@ class Router {
     this.stateManager = new StateManager();
   }
 
-  /**
-   * Registers a config object under a route path.
-   *
-   * @param {string} path    - the route path, e.g. "/projects"
-   * @param {object} config  - the page config to render for that route
-   * @returns {void}
-   */
+  /** Registers a config object under a route path. */
   register(path, config) {
     this.routes[path] = config;
   }
 
-  /**
-   * Navigates to a path and renders its page, falling back to /404.
-   *
-   * Blog paths (/blog/:slug) build their config dynamically via blogLoader;
-   * other paths use the registered config. Theme/variant/fontSize are restored
-   * from StateManager before rendering.
-   *
-   * @param {string} path  - the route path (without the leading '#')
-   * @returns {Promise<void>}
-   */
+  /** Navigates to a path and renders its page, falling back to /404. */
   async navigate(path) {
     let config = null;
 
@@ -89,11 +74,7 @@ class Router {
     window.currentWebsite = new WebsiteGenerator(config);
   }
 
-  /**
-   * Starts the router: listens for hash changes and navigates to the initial path.
-   *
-   * @returns {void}
-   */
+  /** Starts the router: listens for hash changes and navigates to the initial path. */
   init() {
     window.addEventListener('hashchange', () => {
       const path = window.location.hash.slice(1) || '/';
@@ -113,11 +94,7 @@ class StateManager {
     this.storageKey = 'website-state';
   }
 
-  /**
-   * Reads the persisted state object from localStorage.
-   *
-   * @returns {object} the parsed state, or {} if missing or invalid
-   */
+  /** Reads the persisted state object from localStorage. */
   getState() {
     const stored = localStorage.getItem(this.storageKey);
     if (stored) {
@@ -130,13 +107,7 @@ class StateManager {
     return {};
   }
 
-  /**
-   * Writes one key into the persisted state object.
-   *
-   * @param {string} key  - the state key to set
-   * @param {*} value     - the value to store
-   * @returns {void}
-   */
+  /** Writes one key into the persisted state object. */
   setState(key, value) {
     const state = this.getState();
     state[key] = value;
@@ -147,22 +118,47 @@ class StateManager {
 window.router = new Router();
 window.stateManager = new StateManager();
 
+/** Appearance helpers shared by the site and the blog editor. */
+const Appearance = {
+  fontSizes: { small: '14px', medium: '16px', large: '18px', xlarge: '20px' },
+  variant(mode) {
+    return mode === 'system' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : mode;
+  },
+  /** Paints the palette as CSS vars and caches both variants for the pre-paint boot script. */
+  applyTheme(theme, variant) {
+    if (typeof THEMES === 'undefined') return;
+    Object.entries(THEMES[theme][variant]).forEach(([k, v]) => document.documentElement.style.setProperty(`--${k}`, v));
+    window.stateManager.setState('paletteCache', { theme, light: THEMES[theme].light, dark: THEMES[theme].dark });
+  },
+  applyFontSize(size) {
+    document.documentElement.style.setProperty('--font-size-base', this.fontSizes[size] || this.fontSizes.medium);
+  },
+  /** One segmented button group; `into` is an existing element or null to create one. */
+  segment(into, options, selected, onPick) {
+    const seg = into || Object.assign(document.createElement('div'), { className: 'seg' });
+    options.forEach(([value, label]) => {
+      const b = document.createElement('button');
+      b.className = 'seg-btn' + (value === selected ? ' active' : '');
+      b.dataset.value = value;
+      b.textContent = label;
+      b.onclick = (e) => { e.preventDefault(); onPick(value); };
+      seg.appendChild(b);
+    });
+    return seg;
+  },
+  modes: [['light', 'Light'], ['dark', 'Dark'], ['system', 'Auto']],
+  sizes: [['small', 'S'], ['medium', 'M'], ['large', 'L'], ['xlarge', 'XL']],
+};
+
 /*
  * Website generator from config
  */
 
 class WebsiteGenerator {
-  /**
-   * Builds and renders a page from a config object.
-   *
-   * Resolves theme/variant/font size (falling back to defaults), sets up the
-   * markdown parser and tag palette, computes the responsive mode, then runs init().
-   *
-   * @param {object} config  - the page config (theme, header, boxes, footer, ...)
-   */
+  /** Builds and renders a page from a config object. */
   constructor(config) {
     this.config = config;
-    this.theme = (typeof THEMES !== 'undefined' && THEMES[config.theme]) ? config.theme : 'Natsumikan';
+    this.theme = (typeof THEMES !== 'undefined' && THEMES[config.theme]) ? config.theme : DEFAULT_THEME;
     this.variantMode = config.variant || 'dark'; // 'dark', 'light', or 'system'
     this.variant = this.getEffectiveVariant();
     this.fontSize = config.fontSize || 'medium';
@@ -178,14 +174,7 @@ class WebsiteGenerator {
     this.init();
   }
 
-  /**
-   * Applies appearance and metadata, renders, and binds global listeners.
-   *
-   * Wires resize (mode switch vs. rescale), font-swap settle passes, system
-   * theme changes, outside-click menu closing, and the back-to-top scroll toggle.
-   *
-   * @returns {void}
-   */
+  /** Applies appearance and metadata, renders, and binds global listeners. */
   init() {
     this.applyTheme();
     this.applyFontSize();
@@ -241,11 +230,7 @@ class WebsiteGenerator {
     });
   }
 
-  /**
-   * The responsive mode for the current viewport width.
-   *
-   * @returns {'small'|'medium'|'large'} phone, tablet, or desktop mode
-   */
+  /** The responsive mode for the current viewport width. */
   getMode() {
     const width = window.innerWidth;
     if (width < BREAKPOINT_SMALL) return 'small';
@@ -253,23 +238,10 @@ class WebsiteGenerator {
     return 'large';
   }
 
-  /**
-   * Resolves 'system' variant to the OS preference, else the chosen variant.
-   *
-   * @returns {'dark'|'light'} the effective color variant
-   */
-  getEffectiveVariant() {
-    if (this.variantMode === 'system') {
-      return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-    }
-    return this.variantMode;
-  }
+  /** Resolves 'system' variant to the OS preference, else the chosen variant. */
+  getEffectiveVariant() { return Appearance.variant(this.variantMode); }
 
-  /**
-   * The number of grid columns the current mode tiles into.
-   *
-   * @returns {number} 4 (small), 8 (medium), or 12 (large)
-   */
+  /** The number of grid columns the current mode tiles into. */
   getColumns() {
     const mode = this.currentMode;
     if (mode === 'small') return COLUMNS_SMALL;
@@ -277,17 +249,7 @@ class WebsiteGenerator {
     return COLUMNS_LARGE;
   }
 
-  /**
-   * The { w, h } a box occupies in the current grid mode.
-   *
-   * A box may declare a per-mode override object (box.medium / box.small) whose
-   * w/h win over the default w/h, so a layout authored for 12 columns can be
-   * retiled cleanly at 8 (medium) without leaving gaps. Missing keys fall back
-   * to the box default.
-   *
-   * @param {object} box  - box config, with default w/h and optional overrides
-   * @returns {{w: number, h: number}} the width/height for the current mode
-   */
+  /** The { w, h } a box occupies in the current grid mode. */
   resolveDims(box) {
     const override = box[this.currentMode];
     return {
@@ -296,56 +258,13 @@ class WebsiteGenerator {
     };
   }
 
-  /**
-   * Applies the current theme palette to CSS variables and caches both variants.
-   *
-   * Caches light and dark palettes via StateManager so the pre-paint boot script
-   * in index.html can restore colors on the next visit without loading themes.js.
-   *
-   * @returns {void}
-   */
-  applyTheme() {
-    if (typeof THEMES === 'undefined') return;
+  /** Applies the current theme palette to CSS variables and caches both variants. */
+  applyTheme() { Appearance.applyTheme(this.theme, this.variant); }
 
-    const colors = THEMES[this.theme][this.variant];
-    const root = document.documentElement;
+  /** Sets the base font size CSS variable from the current fontSize key. */
+  applyFontSize() { Appearance.applyFontSize(this.fontSize); }
 
-    Object.entries(colors).forEach(([name, value]) => {
-      root.style.setProperty(`--${name}`, value);
-    });
-
-    // Cache both variants so the inline pre-paint boot script (index.html)
-    // can restore the palette on the next visit without loading themes.js
-    if (window.stateManager) {
-      window.stateManager.setState('paletteCache', {
-        theme: this.theme,
-        light: THEMES[this.theme].light,
-        dark: THEMES[this.theme].dark
-      });
-    }
-  }
-
-  /**
-   * Sets the base font size CSS variable from the current fontSize key.
-   *
-   * @returns {void}
-   */
-  applyFontSize() {
-    const root = document.documentElement;
-    const fontSizes = {
-      'small': '14px',
-      'medium': '16px',
-      'large': '18px',
-      'xlarge': '20px'
-    };
-    root.style.setProperty('--font-size-base', fontSizes[this.fontSize] || fontSizes['medium']);
-  }
-
-  /**
-   * Applies the page title and favicon from the config.
-   *
-   * @returns {void}
-   */
+  /** Applies the page title and favicon from the config. */
   applyMetadata() {
     if (this.config.pageTitle) { document.title = this.config.pageTitle; }
     if (this.config.favicon) {
@@ -359,11 +278,7 @@ class WebsiteGenerator {
     }
   }
 
-  /**
-   * Assigns a palette color to each distinct tag, cycling through colorPalette.
-   *
-   * @returns {void}
-   */
+  /** Assigns a palette color to each distinct tag, cycling through colorPalette. */
   assignTagColors() {
     const allTags = new Set();
     this.config.boxes.forEach(box => {
@@ -379,13 +294,7 @@ class WebsiteGenerator {
     });
   }
 
-  /**
-   * Renders the full page into #app: navbar, header, selection, boxes, footer.
-   *
-   * After rendering, lazy-loads KaTeX and re-renders if any content uses math.
-   *
-   * @returns {void}
-   */
+  /** Renders the full page into #app: navbar, header, selection, boxes, footer. */
   render() {
     const app = document.getElementById('app');
     app.innerHTML = '';
@@ -420,11 +329,7 @@ class WebsiteGenerator {
     }
   }
 
-  /**
-   * Re-renders only the boxes region, leaving chrome intact.
-   *
-   * @returns {void}
-   */
+  /** Re-renders only the boxes region, leaving chrome intact. */
   reRenderContent() {
     // re render only boxes
     const wrapper = document.getElementById('boxes-wrapper');
@@ -436,12 +341,7 @@ class WebsiteGenerator {
     }
   }
 
-  /**
-   * Creates a nav anchor: hash links route via the router, others open a new tab.
-   *
-   * @param {object} item  - nav item with text and href
-   * @returns {HTMLAnchorElement} the nav link element
-   */
+  /** Creates a nav anchor: hash links route via the router, others open a new tab. */
   createNavLink(item) {
     const link = document.createElement('a');
     link.href = item.href;
@@ -459,14 +359,7 @@ class WebsiteGenerator {
     return link;
   }
 
-  /**
-   * Builds the "Aa" appearance popover (palette, mode, and text-size controls).
-   *
-   * Palette swatches show a light/dark accent gradient; the mode and text-size
-   * segments apply live and persist via StateManager.
-   *
-   * @returns {HTMLDetailsElement} the settings popover element
-   */
+  /** Builds the "Aa" appearance popover (palette, mode, and text-size controls). */
   createSettingsMenu() {
     const details = document.createElement('details');
     details.className = 'settings-menu';
@@ -484,7 +377,7 @@ class WebsiteGenerator {
     body.appendChild(this.menuLabel('Palette'));
     const swRow = document.createElement('div');
     swRow.className = 'settings-row';
-    const themeNames = typeof THEMES !== 'undefined' ? Object.keys(THEMES) : ['Haruhana', 'Natsumikan', 'Akiba', 'Fuyuyuki'];
+    const themeNames = typeof THEMES !== 'undefined' ? Object.keys(THEMES) : [DEFAULT_THEME];
     themeNames.forEach(name => {
       const sw = document.createElement('button');
       sw.className = 'swatch' + (name === this.theme ? ' active' : '');
@@ -499,30 +392,16 @@ class WebsiteGenerator {
     body.appendChild(swRow);
 
     body.appendChild(this.menuLabel('Mode'));
-    body.appendChild(this.segment('mode', [
-      { value: 'light', label: 'Light' },
-      { value: 'dark', label: 'Dark' },
-      { value: 'system', label: 'Auto' }
-    ], this.variantMode, v => this.selectVariant(v)));
+    body.appendChild(this.segment('mode', Appearance.modes, this.variantMode, v => this.selectVariant(v)));
 
     body.appendChild(this.menuLabel('Text size'));
-    body.appendChild(this.segment('size', [
-      { value: 'small', label: 'S' },
-      { value: 'medium', label: 'M' },
-      { value: 'large', label: 'L' },
-      { value: 'xlarge', label: 'XL' }
-    ], this.fontSize, v => this.selectFontSize(v)));
+    body.appendChild(this.segment('size', Appearance.sizes, this.fontSize, v => this.selectFontSize(v)));
 
     details.appendChild(body);
     return details;
   }
 
-  /**
-   * Creates a small label element for a settings section.
-   *
-   * @param {string} text  - the label text
-   * @returns {HTMLDivElement} the label element
-   */
+  /** Creates a small label element for a settings section. */
   menuLabel(text) {
     const d = document.createElement('div');
     d.className = 'settings-label';
@@ -530,36 +409,14 @@ class WebsiteGenerator {
     return d;
   }
 
-  /**
-   * Builds a segmented button group, highlighting the selected value.
-   *
-   * @param {string} group      - group name, stored on the element dataset
-   * @param {object[]} options  - option list of { value, label }
-   * @param {string} selected   - the currently selected value
-   * @param {function} onPick   - callback invoked with the picked value
-   * @returns {HTMLDivElement} the segment element
-   */
+  /** Builds a segmented button group, highlighting the selected value. */
   segment(group, options, selected, onPick) {
-    const seg = document.createElement('div');
-    seg.className = 'seg';
+    const seg = Appearance.segment(null, options, selected, onPick);
     seg.dataset.group = group;
-    options.forEach(opt => {
-      const b = document.createElement('button');
-      b.className = 'seg-btn' + (opt.value === selected ? ' active' : '');
-      b.dataset.value = opt.value;
-      b.textContent = opt.label;
-      b.onclick = (e) => { e.preventDefault(); onPick(opt.value); };
-      seg.appendChild(b);
-    });
     return seg;
   }
 
-  /**
-   * Switches the theme, re-renders content, and persists the choice.
-   *
-   * @param {string} name  - the theme name to apply
-   * @returns {void}
-   */
+  /** Switches the theme, re-renders content, and persists the choice. */
   selectTheme(name) {
     this.theme = name;
     this.parser.setTheme(this.theme, this.variant);
@@ -569,12 +426,7 @@ class WebsiteGenerator {
     this.syncSettingsMenu();
   }
 
-  /**
-   * Switches the color variant (light/dark/system), re-renders, and persists it.
-   *
-   * @param {'light'|'dark'|'system'} mode  - the variant mode to apply
-   * @returns {void}
-   */
+  /** Switches the color variant (light/dark/system), re-renders, and persists it. */
   selectVariant(mode) {
     this.variantMode = mode;
     this.variant = this.getEffectiveVariant();
@@ -585,12 +437,7 @@ class WebsiteGenerator {
     this.syncSettingsMenu();
   }
 
-  /**
-   * Switches the font size, applies it, and persists the choice.
-   *
-   * @param {string} size  - the font-size key (small/medium/large/xlarge)
-   * @returns {void}
-   */
+  /** Switches the font size, applies it, and persists the choice. */
   selectFontSize(size) {
     this.fontSize = size;
     this.applyFontSize();
@@ -598,11 +445,7 @@ class WebsiteGenerator {
     this.syncSettingsMenu();
   }
 
-  /**
-   * Reflects current theme/variant/size onto the open popover without rebuilding it.
-   *
-   * @returns {void}
-   */
+  /** Reflects current theme/variant/size onto the open popover without rebuilding it. */
   syncSettingsMenu() {
     document.querySelectorAll('.settings-menu .swatch').forEach(b =>
       b.classList.toggle('active', b.dataset.theme === this.theme));
@@ -613,11 +456,7 @@ class WebsiteGenerator {
     });
   }
 
-  /**
-   * Renders the navbar: nav links (or hamburger menu), center text, and controls.
-   *
-   * @returns {HTMLElement} the navbar element
-   */
+  /** Renders the navbar: nav links (or hamburger menu), center text, and controls. */
   renderNavbar() {
     const nav = document.createElement('nav');
     nav.className = 'navbar';
@@ -670,21 +509,13 @@ class WebsiteGenerator {
     return nav;
   }
 
-  /**
-   * Toggles the mobile navigation menu open or closed.
-   *
-   * @returns {void}
-   */
+  /** Toggles the mobile navigation menu open or closed. */
   toggleMobileMenu() {
     const menu = document.getElementById('mobile-menu');
     menu.classList.toggle('active');
   }
 
-  /**
-   * Closes the mobile navigation menu if it is open.
-   *
-   * @returns {void}
-   */
+  /** Closes the mobile navigation menu if it is open. */
   closeMobileMenu() {
     const menu = document.getElementById('mobile-menu');
     if (menu) {
@@ -692,12 +523,7 @@ class WebsiteGenerator {
     }
   }
 
-  /**
-   * Whether a nav route matches the current route (blog posts count as /blog).
-   *
-   * @param {string} route  - the route to test
-   * @returns {boolean} true when it is the active route
-   */
+  /** Whether a nav route matches the current route (blog posts count as /blog). */
   isActiveRoute(route) {
     const currentRoute = window.router ? window.router.currentRoute : null;
     if (!currentRoute) return false;
@@ -706,11 +532,7 @@ class WebsiteGenerator {
     return currentRoute === route;
   }
 
-  /**
-   * Renders the page header: back buttons, title, subtitle, and avatar.
-   *
-   * @returns {HTMLDivElement} the header element
-   */
+  /** Renders the page header: back buttons, title, subtitle, and avatar. */
   renderHeader() {
     const header = document.createElement('div');
     header.className = 'header';
@@ -776,11 +598,7 @@ class WebsiteGenerator {
     return header;
   }
 
-  /**
-   * Renders the selection area: search bar, tag filter buttons, and sort dropdown.
-   *
-   * @returns {HTMLDivElement} the selection-area element
-   */
+  /** Renders the selection area: search bar, tag filter buttons, and sort dropdown. */
   renderSelectionArea() {
     const selection = document.createElement('div');
     selection.className = 'selection-area';
@@ -853,14 +671,7 @@ class WebsiteGenerator {
     return selection;
   }
 
-  /**
-   * Renders the grid of boxes with first-fit tiling (or auto-flow on small).
-   *
-   * Filters/sorts/paginates the boxes, places each at its resolved mode size,
-   * records placements, and stretches boxes rightward to fill gaps (non-small).
-   *
-   * @returns {HTMLDivElement} the boxes wrapper (pagination + grid container)
-   */
+  /** Renders the grid of boxes with first-fit tiling (or auto-flow on small). */
   renderBoxes() {
     const wrapper = document.createElement('div');
     wrapper.id = 'boxes-wrapper';
@@ -923,14 +734,7 @@ class WebsiteGenerator {
     return wrapper;
   }
 
-  /**
-   * Stretches boxes rightward to the grid edge when the cells to their right
-   * are all free. Square-aspect cards (w == h) are exempt.
-   *
-   * @param {boolean[][]} grid  - the occupancy grid
-   * @param {number} columns    - the column count for the current mode
-   * @returns {void}
-   */
+  /** Stretches boxes rightward to the grid edge when the cells to their right are all free. */
   stretchBoxesRight(grid, columns) {
     this._placements.forEach(p => {
       if (p.dims.w === p.dims.h) return;
@@ -948,13 +752,7 @@ class WebsiteGenerator {
     });
   }
 
-  /**
-   * Cosmetic post-layout pass that never changes box geometry.
-   *
-   * Currently drops tags on icon cards when they would wrap below the footer line.
-   *
-   * @returns {void}
-   */
+  /** Cosmetic post-layout pass that never changes box geometry. */
   settleBoxes() {
     // Icon cards: if the tags would wrap below the footer line, drop them
     document.querySelectorAll('.box').forEach(el => {
@@ -965,13 +763,7 @@ class WebsiteGenerator {
     });
   }
 
-  /**
-   * Renders the pagination bar (item range, prev/next, page indicator).
-   *
-   * @param {number} totalPages  - total number of pages
-   * @param {number} totalBoxes  - total number of boxes across all pages
-   * @returns {HTMLDivElement} the pagination element
-   */
+  /** Renders the pagination bar (item range, prev/next, page indicator). */
   renderPagination(totalPages, totalBoxes) {
     const pagination = document.createElement('div');
     pagination.className = 'pagination';
@@ -1021,11 +813,7 @@ class WebsiteGenerator {
     return pagination;
   }
 
-  /**
-   * Returns boxes filtered by the active tag and search term, pinned first.
-   *
-   * @returns {object[]} the filtered boxes (pinned boxes ahead of the rest)
-   */
+  /** Returns boxes filtered by the active tag and search term, pinned first. */
   getFilteredBoxes() {
     let boxes = [...this.config.boxes];
     if (this.activeTag !== 'All') {
@@ -1042,12 +830,7 @@ class WebsiteGenerator {
     return [...pinnedBoxes, ...unpinnedBoxes];
   }
 
-  /**
-   * Sorts boxes by the active sort config, keeping pinned boxes on top.
-   *
-   * @param {object[]} boxes  - the boxes to sort
-   * @returns {object[]} the sorted boxes (pinned group ahead of the rest)
-   */
+  /** Sorts boxes by the active sort config, keeping pinned boxes on top. */
   sortBoxes(boxes) {
     if (this.activeSortBy === null) return boxes;
 
@@ -1072,13 +855,7 @@ class WebsiteGenerator {
     return [...sortedPinned, ...sortedUnpinned];
   }
 
-  /**
-   * Reads a nested value from an object by a key path.
-   *
-   * @param {object} obj     - the object to read from
-   * @param {string[]} keys  - the key path to follow
-   * @returns {*} the nested value, or null if any key is missing
-   */
+  /** Reads a nested value from an object by a key path. */
   getNestedValue(obj, keys) {
     let value = obj;
     for (const key of keys) {
@@ -1091,19 +868,7 @@ class WebsiteGenerator {
     return value;
   }
 
-  /**
-   * Sets --content-scale so fonts track the grid unit, then sizes the grid rows
-   * to square units on medium/large screens.
-   *
-   * Fonts scale relative to the ~100px unit of the large layout, so any viewport
-   * renders a proportionally scaled version of that design instead of squishing
-   * text (small screens) or leaving blank space (big screens). Padding and gap
-   * are rem-based, so solving unit(scale) = GRID_UNIT * scale gives
-   * scale = width / (pad + gaps + GRID_UNIT * columns), clamped and capped at
-   * SCALE_MAX so wide monitors get side margin instead of upscaled everything.
-   *
-   * @returns {void}
-   */
+  /** Sets --content-scale so fonts track the grid unit, then sizes the grid rows to square units on medium/large screens. */
   updateRowHeight() {
     const columns = this.getColumns();
     const small = this.currentMode === 'small';
@@ -1126,14 +891,7 @@ class WebsiteGenerator {
     container.style.gridAutoRows = `${columnWidth}px`;
   }
 
-  /**
-   * Finds the first-fit top-left cell for a box of the given size.
-   *
-   * @param {boolean[][]} grid  - the occupancy grid
-   * @param {number} width      - box width in columns
-   * @param {number} height     - box height in rows
-   * @returns {{row: number, col: number}|null} the position, or null if none fits
-   */
+  /** Finds the first-fit top-left cell for a box of the given size. */
   findPosition(grid, width, height) {
     for (let row = 0; row < grid.length - height; row++) {
       for (let col = 0; col <= grid[0].length - width; col++) {
@@ -1145,16 +903,7 @@ class WebsiteGenerator {
     return null;
   }
 
-  /**
-   * Whether a box of the given size fits with its top-left at (startRow, startCol).
-   *
-   * @param {boolean[][]} grid  - the occupancy grid
-   * @param {number} startRow   - top row of the candidate position
-   * @param {number} startCol   - left column of the candidate position
-   * @param {number} width      - box width in columns
-   * @param {number} height     - box height in rows
-   * @returns {boolean} true when all covered cells are free
-   */
+  /** Whether a box of the given size fits with its top-left at (startRow, startCol). */
   canPlaceBox(grid, startRow, startCol, width, height) {
     for (let row = startRow; row < startRow + height; row++) {
       for (let col = startCol; col < startCol + width; col++) {
@@ -1164,15 +913,7 @@ class WebsiteGenerator {
     return true;
   }
 
-  /**
-   * Renders a box image from an image_url, supporting "svg:name:color" icons.
-   *
-   * @param {string} imageUrl        - image path or "svg:iconName:color"
-   * @param {string} title           - alt text for raster images
-   * @param {boolean} isFullSize     - use the full-box image class when true
-   * @param {number[]|null} imageSize  - optional [w, h] intrinsic size (CLS hint)
-   * @returns {string} the image or SVG HTML, or "" if unavailable
-   */
+  /** Renders a box image from an image_url, supporting "svg:name:color" icons. */
   renderImage(imageUrl, title, isFullSize = false, imageSize = null) {
     if (imageUrl.startsWith('svg:')) {
       const [, iconName, color = ''] = imageUrl.split(':');
@@ -1199,19 +940,7 @@ class WebsiteGenerator {
     return img.outerHTML;
   }
 
-  /**
-   * Renders a single box element (title, body, footer, tags) and its behavior.
-   *
-   * Places the box via grid position (or auto-flow when position is null),
-   * wires optional href navigation, renders markdown/code/image bodies, and
-   * attaches TOC scroll and tag-filter handlers.
-   *
-   * @param {object} box                          - the box config
-   * @param {number} width                        - column span for this box
-   * @param {{row: number, col: number}|null} position  - grid position, or null for auto-flow
-   * @param {{w: number, h: number}} dims         - resolved mode dimensions
-   * @returns {HTMLDivElement} the box element
-   */
+  /** Renders a single box element (title, body, footer, tags) and its behavior. */
   renderBox(box, width, position, dims) {
     const boxEl = document.createElement('div');
     boxEl.className = `box${box.pinned ? ' box-pinned' : ''}${box.isBlogPost ? ' box-blog-post' : ''}`;
@@ -1344,11 +1073,7 @@ class WebsiteGenerator {
     return boxEl;
   }
 
-  /**
-   * Renders the site footer (divider and footer text).
-   *
-   * @returns {HTMLDivElement} the footer element
-   */
+  /** Renders the site footer (divider and footer text). */
   renderFooter() {
     const footer = document.createElement('div');
     footer.className = 'site-footer';
@@ -1363,11 +1088,7 @@ class WebsiteGenerator {
     return footer;
   }
 
-  /**
-   * Renders the back-to-top button that smooth-scrolls to the top on click.
-   *
-   * @returns {HTMLButtonElement} the back-to-top button
-   */
+  /** Renders the back-to-top button that smooth-scrolls to the top on click. */
   renderTopButton() {
     const button = document.createElement('button');
     button.className = 'back-to-top';
@@ -1381,12 +1102,7 @@ class WebsiteGenerator {
     return button;
   }
 
-  /**
-   * Sets the active tag filter, resets to page 1, and re-renders content.
-   *
-   * @param {string} tag  - the tag to filter by ("All" clears the filter)
-   * @returns {void}
-   */
+  /** Sets the active tag filter, resets to page 1, and re-renders content. */
   filterByTag(tag) {
     this.activeTag = tag;
     this.currentPage = 1; 
@@ -1398,11 +1114,7 @@ class WebsiteGenerator {
     this.reRenderContent();
   }
 
-  /**
-   * Binds the search-input and sort-select listeners for the selection area.
-   *
-   * @returns {void}
-   */
+  /** Binds the search-input and sort-select listeners for the selection area. */
   attachEventListeners() {
     // Appearance controls live in the "Aa" popover (createSettingsMenu); their
     // change handlers are bound per-button there and persist via StateManager.

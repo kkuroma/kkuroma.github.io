@@ -1,7 +1,6 @@
 const GRAPHICS_CONFIG = {
   pageTitle: "Computer Graphics - kuroma.dev",
   favicon: "./assets/icon.webp",
-  theme: "Natsumikan",
   variant: "dark",
   fontSize: "medium",
   navbar: {

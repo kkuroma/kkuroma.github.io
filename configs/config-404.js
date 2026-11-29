@@ -1,7 +1,6 @@
 const NOT_FOUND_CONFIG = {
   pageTitle: "404 - Page Not Found",
   favicon: "./assets/icon.webp",
-  theme: "Natsumikan",
   variant: "dark",
   fontSize: "medium",
   navbar: {

@@ -1,45 +1,10 @@
-@font-face {
-  font-family: 'Google Sans Flex';
-  src: url('assets/fonts/GoogleSansFlex.woff2') format('woff2');
-  font-weight: 100 900;
-  font-display: swap;
-}
+@font-face { font-family: 'Google Sans Flex'; src: url('assets/fonts/GoogleSansFlex.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
 
-@font-face {
-  font-family: 'Maple Mono';
-  src: url('assets/fonts/MapleMono-Regular.woff2') format('woff2');
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Maple Mono';
-  src: url('assets/fonts/MapleMono-Italic.woff2') format('woff2');
-  font-weight: 400;
-  font-style: italic;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Maple Mono';
-  src: url('assets/fonts/MapleMono-Medium.woff2') format('woff2');
-  font-weight: 500;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Maple Mono';
-  src: url('assets/fonts/MapleMono-SemiBold.woff2') format('woff2');
-  font-weight: 600;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Maple Mono';
-  src: url('assets/fonts/MapleMono-Bold.woff2') format('woff2');
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-}
+@font-face { font-family: 'Maple Mono'; src: url('assets/fonts/MapleMono-Regular.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Maple Mono'; src: url('assets/fonts/MapleMono-Italic.woff2') format('woff2'); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: 'Maple Mono'; src: url('assets/fonts/MapleMono-Medium.woff2') format('woff2'); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Maple Mono'; src: url('assets/fonts/MapleMono-SemiBold.woff2') format('woff2'); font-weight: 600; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Maple Mono'; src: url('assets/fonts/MapleMono-Bold.woff2') format('woff2'); font-weight: 700; font-style: normal; font-display: swap; }
 
 /* Default palette (Natsumikan dark) so the very first paint is themed even
    before any JS runs; the inline boot script / website.js override these
@@ -192,7 +157,7 @@ code, pre, kbd, samp { font-family: 'Maple Mono', ui-monospace, monospace; }
 .tag-button.active:first-child { background: var(--yellow); color: var(--crust); border-color: var(--yellow); }
 .tag-button:not(.active):not(:first-child) { color: var(--tag-color); border-color: var(--tag-color); }
 .tag-button.active:not(:first-child), .tag-button:not(.active):not(:first-child):hover { background: var(--tag-color); color: var(--crust); border-color: var(--tag-color); }
-.tag-button:not(.active):not(:first-child):hover { opacity: 0.8; }
+.box-tag:hover, .tag-button:not(.active):not(:first-child):hover { opacity: 0.8; }
 .sort-by { display: flex; align-items: center; gap: 0.5rem; color: var(--subtext0); }
 
 /* Boxes grid */
@@ -238,7 +203,6 @@ svg.box-image, svg.box-image-full { width: 100%; height: 100%; display: block; }
 }
 .box-tags { display: flex; gap: 0.5rem; flex-wrap: wrap; justify-content: flex-end; flex: 1; }
 .box-tag { font-size: 0.75rem; font-weight: 600; padding: 0.2rem 0.6rem; border-radius: 9999px; background: var(--tag-bg-color); color: var(--crust); cursor: pointer; transition: opacity 0.2s; }
-.box-tag:hover { opacity: 0.8; }
 .box-footer { font-size: 0.75rem; color: var(--subtext0); white-space: nowrap; flex-shrink: 0; }
 
 /* Pagination */

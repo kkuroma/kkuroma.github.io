@@ -1,10 +1,5 @@
 class BlogLoader {
-  /**
-   * Creates a blog loader seeded with the generated manifest.
-   *
-   * Filenames come from blogs/manifest.js (window.BLOG_MANIFEST), produced by
-   * scripts/generate-blog-manifest.js, so there is no hand-maintained list here.
-   */
+  /** Creates a blog loader seeded with the generated manifest. */
   constructor() {
     this.blogs = [];
     this.blogFiles =
@@ -13,15 +8,7 @@ class BlogLoader {
         : [];
   }
 
-  /**
-   * Loads every blog in the manifest by injecting a <script> per file.
-   *
-   * Each blog script sets window.BLOG_CONFIG, which is copied, tagged with a
-   * slug derived from the filename, then cleared. Failures are logged and
-   * yield an empty list rather than throwing.
-   *
-   * @returns {Promise<object[]>} the loaded blog objects (empty on error)
-   */
+  /** Loads every blog in the manifest by injecting a <script> per file. */
   async loadAllBlogs() {
     const loadPromises = this.blogFiles.map((filename) => {
       return new Promise((resolve, reject) => {
@@ -51,11 +38,7 @@ class BlogLoader {
     }
   }
 
-  /**
-   * The navbar config shared by the blog listing and post pages.
-   *
-   * @returns {object} navbar config with navigation links and center text
-   */
+  /** The navbar config shared by the blog listing and post pages. */
   baseNavbar() {
     return {
       navigation: [
@@ -69,14 +52,7 @@ class BlogLoader {
     };
   }
 
-  /**
-   * Builds the full page config for the /blog listing.
-   *
-   * Turns each loaded blog into a preview box (first paragraph plus read time)
-   * and wraps them with the shared navbar, header, and sort controls.
-   *
-   * @returns {object} page config for the blog index
-   */
+  /** Builds the full page config for the /blog listing. */
   buildListConfig() {
     const boxes = this.blogs.map((blog) => ({
       id: `blog-${blog.slug}`,
@@ -100,7 +76,6 @@ class BlogLoader {
       pageTitle: "Blogs - Kuroma.dev",
       maxItemsPerPage: 6,
       favicon: "",
-      theme: "Natsumikan",
       variant: "dark",
       fontSize: "medium",
       navbar: this.baseNavbar(),
@@ -144,12 +119,7 @@ class BlogLoader {
     };
   }
 
-  /**
-   * Estimates reading time from a markdown string at 250 words per minute.
-   *
-   * @param {string} markdownContent  - the raw markdown to measure
-   * @returns {string} human-readable duration, e.g. "5 min"
-   */
+  /** Estimates reading time from a markdown string at 250 words per minute. */
   calculateReadingTime(markdownContent) {
     const words = markdownContent
       .split(/\s+/)
@@ -160,25 +130,12 @@ class BlogLoader {
     return `${readTime} min`;
   }
 
-  /**
-   * Formats a date string for the en-US locale.
-   *
-   * @param {string} dateStr  - an ISO-ish date parseable by Date
-   * @param {object} options  - Intl.DateTimeFormat options
-   * @returns {string} the localized date
-   */
+  /** Formats a date string for the en-US locale. */
   formatDate(dateStr, options) {
     return new Date(dateStr).toLocaleDateString("en-US", options);
   }
 
-  /**
-   * Composes a blog's display date, optional "Updated" note, and read time.
-   *
-   * @param {object} blog          - blog object with date_created/date_updated/content
-   * @param {boolean} longFormat   - long month names and "·" separators when true
-   * @param {boolean} includeTime  - append the reading-time clause when true
-   * @returns {string} the assembled date/meta line
-   */
+  /** Composes a blog's display date, optional "Updated" note, and read time. */
   getDateString(blog, longFormat = true, includeTime = true) {
     const dateOpts = longFormat
       ? { year: "numeric", month: "long", day: "numeric" }
@@ -195,53 +152,28 @@ class BlogLoader {
     return `${date}${updated}${readTime}`;
   }
 
-  /**
-   * Builds the listing preview markdown: first paragraph plus read time.
-   *
-   * @param {object} blog  - blog object whose content is split for the preview
-   * @returns {string} preview markdown for a listing box
-   */
+  /** Builds the listing preview markdown: first paragraph plus read time. */
   generatePreviewMarkdown(blog) {
     const preview = blog.content.split("\n\n").slice(0, 1).join("\n\n");
     return `${preview}\n\n**Read time:** ${this.calculateReadingTime(blog.content)}`;
   }
 
-  /**
-   * The short-format footer line for a blog box (date and read time).
-   *
-   * @param {object} blog  - blog object to describe
-   * @returns {string} footer text
-   */
+  /** The short-format footer line for a blog box (date and read time). */
   generateFooter(blog) {
     return this.getDateString(blog, false, true);
   }
 
-  /**
-   * The long-format subtitle line for a blog post header.
-   *
-   * @param {object} blog  - blog object to describe
-   * @returns {string} subtitle text
-   */
+  /** The long-format subtitle line for a blog post header. */
   generateSubtitle(blog) {
     return this.getDateString(blog, true, true);
   }
 
-  /**
-   * Finds a loaded blog by its slug.
-   *
-   * @param {string} slug  - the slug derived from the blog filename
-   * @returns {object|undefined} the matching blog, or undefined if none
-   */
+  /** Finds a loaded blog by its slug. */
   getBySlug(slug) {
     return this.blogs.find((blog) => blog.slug === slug);
   }
 
-  /**
-   * Builds the full page config for a single blog post.
-   *
-   * @param {string} slug  - the slug of the post to render
-   * @returns {object|null} the post page config, or null if the slug is unknown
-   */
+  /** Builds the full page config for a single blog post. */
   buildPostConfig(slug) {
     const blog = this.getBySlug(slug);
     if (!blog) return null;
@@ -249,7 +181,6 @@ class BlogLoader {
     return {
       pageTitle: `${blog.title} - Kuroma.dev`,
       favicon: "./assets/icon.webp",
-      theme: "Natsumikan",
       variant: "dark",
       fontSize: "medium",
       navbar: this.baseNavbar(),
