@@ -9,7 +9,8 @@ const NOT_FOUND_CONFIG = {
       { text: "Projects", href: "#/projects" },
       { text: "Blog", href: "#/blog" },
       { text: "Origami", href: "#/origami" },
-      { text: "Services", href: "#/services" } 
+      { text: "Services", href: "#/services" },
+      { text: "GraphIV", href: "https://graphiv.kuroma.dev", sameTab: true },
     ],
     centerText: "Kuroma.dev - Page Not Found"
   },

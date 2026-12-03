@@ -10,6 +10,7 @@ const PROJECTS_CONFIG = {
       { text: "Blog", href: "#/blog" },
       { text: "Origami", href: "#/origami" },
       { text: "Services", href: "#/services" },
+      { text: "GraphIV", href: "https://graphiv.kuroma.dev", sameTab: true },
     ],
     centerText: "Kuroma.dev - Projects",
   },

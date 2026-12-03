@@ -29,11 +29,13 @@
  * #TOC - table of contents
  * $$math$$ - block math (KaTeX display mode, own paragraph)
  * $math$ - inline math (KaTeX inline mode)
+ * :::tabs / ::tab Label / ::: - tabbed panels, each panel full markdown (no nesting)
  *
  * Logic:
  * 1. Sanitize ALL text first (security)
  * 2. Pre-generate TOC if #TOC is present (even if false positive)
- * 3. Extract triple backtick code blocks (```)
+ * 3. Split out :::tabs groups (outside code fences); each panel renders through steps 3 to 6
+ * 3a. Extract triple backtick code blocks (```)
  * 4. For each non-code paragraph:
  *    - If exactly "#TOC", mark as TOC placeholder
  *    - Otherwise, split into single backtick (`) code and non-code segments
@@ -140,6 +142,70 @@ class MarkdownParser {
       this.tocHTML = '';
     }
 
+    return this.renderBlocks(text);
+  }
+
+  /** Renders sanitized text: :::tabs groups as tabbed panels, everything else as items. */
+  renderBlocks(text) {
+    let result = '';
+    for (const part of this.splitTabs(text)) {
+      result += part.tabs ? this.renderTabs(part.tabs) : this.renderItems(part.text);
+    }
+    return result;
+  }
+
+  /**
+   * Splits sanitized text into plain runs and :::tabs groups.
+   *
+   * A group opens on a line ":::tabs", each "::tab Label" line starts a tab, and a
+   * line ":::" closes the group; markers inside ``` fences are left as text, and
+   * lines before a group's first tab are dropped.
+   */
+  splitTabs(text) {
+    const parts = [];
+    let plain = [];
+    let group = null;
+    let fence = false;
+    for (const line of text.split('\n')) {
+      const bare = line.trim();
+      if (bare.startsWith('```')) fence = !fence;
+      if (!fence && !group && bare === ':::tabs') {
+        if (plain.length) parts.push({ text: plain.join('\n') });
+        plain = [];
+        group = [];
+      } else if (!fence && group && bare === ':::') {
+        parts.push({ tabs: group });
+        group = null;
+      } else if (!fence && group && bare.startsWith('::tab ')) {
+        group.push({ label: bare.slice(6).trim(), lines: [] });
+      } else if (group) {
+        if (group.length) group[group.length - 1].lines.push(line);
+      } else {
+        plain.push(line);
+      }
+    }
+    if (group) parts.push({ tabs: group });
+    if (plain.length) parts.push({ text: plain.join('\n') });
+    return parts;
+  }
+
+  /**
+   * Renders tabs as a segmented bar over panels, showing the tab last picked in
+   * any group with the same labels (kept across the re-renders a resize causes),
+   * else the first.
+   */
+  renderTabs(tabs) {
+    const key = MarkdownParser.tabsKey(tabs.map(t => this.unescapeHtml(t.label)));
+    const shown = Math.min(MarkdownParser._tabChoice[key] || 0, tabs.length - 1);
+    const buttons = tabs.map((t, i) =>
+      `<button class="seg-btn${i === shown ? ' active' : ''}" role="tab" aria-selected="${i === shown}" data-tab="${i}">${t.label}</button>`).join('');
+    const panels = tabs.map((t, i) =>
+      `<div class="md-tab-panel" role="tabpanel" data-tab="${i}"${i === shown ? '' : ' hidden'}>${this.renderBlocks(t.lines.join('\n'))}</div>`).join('');
+    return `<div class="md-tabs"><div class="seg md-tabs-bar" role="tablist">${buttons}</div>${panels}</div>\n`;
+  }
+
+  /** Renders a tab-free run of sanitized text as code, math, TOC and paragraph items. */
+  renderItems(text) {
     // Step 3: Extract code blocks and inline code, create item list
     const items = this.parseToItems(text);
 
@@ -748,6 +814,9 @@ class MarkdownParser {
 
 /* Static KaTeX lazy loader */
 MarkdownParser._katexLoaded = false;
+// the tab picked in each tab group, keyed by the group's labels
+MarkdownParser._tabChoice = {};
+MarkdownParser.tabsKey = (labels) => labels.join('\u0000');
 MarkdownParser._katexLoading = null;
 
 /**
@@ -812,5 +881,21 @@ if (typeof window !== 'undefined') {
     iframe.setAttribute('frameborder', '0');
     iframe.setAttribute('allowfullscreen', '');
     btn.replaceWith(iframe);
+  }, true);
+  // Tabs: same delegated pattern, so switching a tab never follows the box's href
+  document.addEventListener('click', (e) => {
+    const tab = e.target.closest && e.target.closest('.md-tabs-bar > .seg-btn');
+    if (!tab) return;
+    e.stopPropagation();
+    const group = tab.closest('.md-tabs');
+    const labels = [...group.querySelectorAll(':scope > .md-tabs-bar > .seg-btn')].map(b => b.textContent);
+    MarkdownParser._tabChoice[MarkdownParser.tabsKey(labels)] = Number(tab.dataset.tab);
+    group.querySelectorAll(':scope > .md-tabs-bar > .seg-btn').forEach((b) => {
+      b.classList.toggle('active', b === tab);
+      b.setAttribute('aria-selected', String(b === tab));
+    });
+    group.querySelectorAll(':scope > .md-tab-panel').forEach((panel) => {
+      panel.hidden = panel.dataset.tab !== tab.dataset.tab;
+    });
   }, true);
 }

@@ -132,6 +132,11 @@ code, pre, kbd, samp { font-family: 'Maple Mono', ui-monospace, monospace; }
 }
 .seg-btn:hover { color: var(--text); }
 .seg-btn.active { background: var(--surface1); color: var(--text); font-weight: 600; }
+/* :::tabs in markdown: the same segmented control, sized to its labels */
+.md-tabs { margin: 0 0 0.75rem; }
+.md-tabs-bar { display: inline-flex; max-width: 100%; margin: 0 0 0.5rem; }
+.md-tabs-bar .seg-btn { flex: 0 1 auto; padding: 0.4rem 1rem; font-size: 0.85rem; }
+.md-tab-panel > :last-child { margin-bottom: 0; }
 
 /* Header */
 .header { text-align: center; padding: 2rem 2rem 1.5rem; max-width: 50rem; margin: 0 auto; }

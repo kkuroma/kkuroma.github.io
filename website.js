@@ -341,7 +341,7 @@ class WebsiteGenerator {
     }
   }
 
-  /** Creates a nav anchor: hash links route via the router, others open a new tab. */
+  /** Creates a nav anchor: hash links route via the router, others open a new tab unless sameTab is set. */
   createNavLink(item) {
     const link = document.createElement('a');
     link.href = item.href;
@@ -353,7 +353,7 @@ class WebsiteGenerator {
         e.preventDefault();
         window.router?.navigate(route);
       };
-    } else {
+    } else if (!item.sameTab) {
       link.target = '_blank';
     }
     return link;
@@ -960,9 +960,9 @@ class WebsiteGenerator {
       boxEl.setAttribute('role', 'link');
       boxEl.setAttribute('tabindex', '0');
       const navigateBox = () => {
-        box.href.startsWith('#')
-          ? window.router.navigate(box.href.slice(1))
-          : window.open(box.href, '_blank');
+        if (box.href.startsWith('#')) window.router.navigate(box.href.slice(1));
+        else if (box.sameTab) window.location.href = box.href;
+        else window.open(box.href, '_blank');
       };
       boxEl.addEventListener('click', (e) => {
         if (e.target.tagName !== 'A') {

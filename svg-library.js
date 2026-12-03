@@ -135,6 +135,16 @@ const SVG_LIBRARY = {
     <path d="M21 21l-4.35-4.35" stroke="{{stroke}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
   </svg>`,
 
+  database: `<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <ellipse cx="12" cy="5" rx="9" ry="3" stroke="{{stroke}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M3 5v14c0 1.66 4.03 3 9 3s9-1.34 9-3V5" stroke="{{stroke}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M3 12c0 1.66 4.03 3 9 3s9-1.34 9-3" stroke="{{stroke}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>`,
+
+  book: `<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M4 19.5v-15A2.5 2.5 0 016.5 2H20v20H6.5a2.5 2.5 0 010-5H20" stroke="{{stroke}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>`,
+
   clipboard: `<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
     <path d="M16 4h2a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h2" stroke="{{stroke}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
     <rect x="8" y="2" width="8" height="4" rx="1" stroke="{{stroke}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
