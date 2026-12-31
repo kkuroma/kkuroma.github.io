@@ -8,20 +8,13 @@ on:
 
 jobs:
   update-themes:
-    runs-on: docker
-    permissions:
-      contents: write
+    runs-on: native
     steps:
       - uses: actions/checkout@v4
       - name: Replace themes.js if it changed
         run: |
-          curl -fsSL -o /tmp/themes.js https://git.kuroma.dev/kkuroma/coding-style/raw/branch/main/assets/themes/exports/themes.js
-          if cmp -s /tmp/themes.js themes.js; then
-            echo "themes.js is up to date"
-            exit 0
-          fi
-          cp /tmp/themes.js themes.js
-          git config user.name kkuroma
-          git config user.email contact@kuroma.dev
-          git commit -m "[Chore] updated themes.js from coding-style" themes.js
+          curl -fsSL -o themes.js https://git.kuroma.dev/kkuroma/coding-style/raw/branch/main/assets/themes/exports/themes.js
+          git config user.name "kkuroma"
+          git config user.email "contact@kuroma.dev"
+          git diff --quiet themes.js || git commit -m "[Chore] updated themes.js from coding-style" themes.js
           git push
