@@ -1,0 +1,27 @@
+# Daily sync of themes.js from the coding-style repository
+name: Update Themes
+
+on:
+  schedule:
+    - cron: "0 0 * * *"
+  workflow_dispatch:
+
+jobs:
+  update-themes:
+    runs-on: docker
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Replace themes.js if it changed
+        run: |
+          curl -fsSL -o /tmp/themes.js https://git.kuroma.dev/kkuroma/coding-style/raw/branch/main/assets/themes/exports/themes.js
+          if cmp -s /tmp/themes.js themes.js; then
+            echo "themes.js is up to date"
+            exit 0
+          fi
+          cp /tmp/themes.js themes.js
+          git config user.name kkuroma
+          git config user.email contact@kuroma.dev
+          git commit -m "[Chore] updated themes.js from coding-style" themes.js
+          git push
